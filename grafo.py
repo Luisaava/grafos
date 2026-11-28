@@ -7,6 +7,7 @@ class Grafo:
         self.num_arestas = 0
         self.rotulos = list() # aqui entra nomes dos vertices, caso tenha
         self.dict_adjacencias = dict() # vertice: [lista de tuplas (vizinho, peso)]
+        self.vertices = []
         # ex: {1: [(2, 3), (3, 1)]} -> 1 é vizinho de 2 e a aresta tem peso 3...
         # essas arestas devem se repetir para 2 e 3!
 
@@ -17,7 +18,8 @@ class Grafo:
 
         if arquivo:
             self.ler(arquivo)
-        elif V and E:
+        elif V is not None and E is not None:
+            self.vertices = V
             self.num_vertices = len(V)
             self.num_arestas = len(E)
             if all((isinstance(v, int)) for v in V): # vertices nao rotulados, rotulo é o próprio indice
@@ -40,6 +42,18 @@ class Grafo:
                     ... # dirigido, nao implementado
             elif all((isinstance(v, tuple)) for v in V) and all((len(v) == 2) for v in V):
                 ... # rotulos, ignorando pq n precisa mas ta aqui se precisar lol
+
+    def getVertices(self) -> list[int]:
+        return self.vertices
+
+    def getArestas(self) -> list[tuple[int]]:
+        edges = list()
+        for u in self.dict_adjacencias:
+            for v in self.dict_adjacencias[u]:
+                v_ind = v[0]
+                if (v_ind, u) not in edges:
+                    edges.append((u, v_ind))
+        return edges
 
     def qtdVertices(self) -> int:
         return self.num_vertices
@@ -84,6 +98,7 @@ class Grafo:
                     self.num_vertices = int(linha[1]) # já descobre o número de vertices
                     for i in range(1, self.num_vertices + 1):
                         self.dict_adjacencias[i] = list() # inicializa a lista de ajacencias
+                        self.vertices.append(i)
                 elif linha[0] == "*edges":
                     lendo_arestas = True
                 elif linha[0] == "*arcs":
