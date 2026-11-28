@@ -1,7 +1,7 @@
 inf = float('inf') # constante infinita
 
 class Grafo:
-    def __init__(self, arquivo = None):
+    def __init__(self, arquivo = None, V = None, E = None, dir = False, pond = False, w = None):
 
         self.num_vertices = 0
         self.num_arestas = 0
@@ -17,6 +17,29 @@ class Grafo:
 
         if arquivo:
             self.ler(arquivo)
+        elif V and E:
+            self.num_vertices = len(V)
+            self.num_arestas = len(E)
+            if all((isinstance(v, int)) for v in V): # vertices nao rotulados, rotulo é o próprio indice
+                for v in V:
+                    self.rotulos.append(v)
+                if not dir:
+                    if not pond:
+                        for e in E: # E vai ser algo do tipo: [(1, 2), (5, 3), (2, 3)] e nenhum se repete
+                            u = e[0]
+                            v = e[1]
+                            if u not in self.dict_adjacencias:
+                                self.dict_adjacencias[u] = list()
+                            self.dict_adjacencias[u].append((v, 1))
+                            if v not in self.dict_adjacencias:
+                                self.dict_adjacencias[v] = list()
+                            self.dict_adjacencias[v].append((u, 1)) # monta arestas
+                    else:
+                        ... # n dir ponderado, nao implementado
+                else:
+                    ... # dirigido, nao implementado
+            elif all((isinstance(v, tuple)) for v in V) and all((len(v) == 2) for v in V):
+                ... # rotulos, ignorando pq n precisa mas ta aqui se precisar lol
 
     def qtdVertices(self) -> int:
         return self.num_vertices
@@ -85,17 +108,18 @@ if __name__=="__main__":
     # teste = {1: [(1, 2), (3, 4)]}
     # print(2 not in teste)
     # grafo = Grafo("./arquivos_grafos/instancias/caminho_minimo/fln_pequena.net")
-    grafo = Grafo("./arquivos_grafos/instancias/dirigidos/manha.net")
+    # grafo = Grafo("./arquivos_grafos/instancias/dirigidos/manha.net")
+    grafo = Grafo(None, [1, 2, 3, 4], [(1, 2), (1, 3), (2, 3), (2, 4), (3, 4)])
     # print(grafo.rotulo(1))
     # print(grafo.rotulos)
     # print(grafo.dict_adjacencias[10])
     print(grafo.dict_adjacencias)
     print(grafo.qtdVertices())
     print(grafo.qtdArestas())
-    print(grafo.grau(10))
-    print(grafo.rotulo(10))
-    print(grafo.vizinhos(7))
-    print(grafo.haAresta(7, 2))
-    print(grafo.haAresta(7, 3))
-    print(grafo.peso(7, 3))
-    print(grafo.peso(2, 7))
+    print(grafo.grau(1))
+    print(grafo.rotulo(1))
+    print(grafo.vizinhos(2))
+    print(grafo.haAresta(1, 3))
+    print(grafo.haAresta(1, 4))
+    # print(grafo.peso(7, 3))
+    # print(grafo.peso(2, 7))
